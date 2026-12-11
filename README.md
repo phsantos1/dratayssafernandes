@@ -59,6 +59,10 @@ A área de agendamento na Vercel permite escolher o serviço e ligar para o cons
 
 Use `TAYSSA_CRO_MG` com o número verificado para exibir a identificação profissional. O site usa o domínio de produção informado pela Vercel, ou `SITE_URL` quando configurado explicitamente. Mantenha o modo de mídia privada exclusivamente na prévia local.
 
+### Galerias na versão publicada
+
+Os WebPs autorizados são montados no pacote de deploy, em `public/media/clinico/`, fora do repositório. O pacote inclui um `src/data/clinical-release.json` preenchido com os pares e fotografias aprovados, que corresponde aos arquivos entregues. Uma implantação feita somente a partir do GitHub contém o retrato institucional e fica com as galerias clínicas ocultas. Use o mesmo pacote aprovado para atualizações que devam manter essas galerias no ar.
+
 ## Sistema visual
 
 Azul profundo `#0B2233`, marfim `#F7F3EB`, dourado champagne `#D3B789` e azul ardósia `#6C8492` compõem a base. Títulos serifados, margens fluidas e fios dourados organizam a leitura. Na área de pedidos, os serviços aparecem em grupos, com opções arredondadas e contraste de seleção. O CareMotion entra automaticamente quando aparece na tela, com transição de opacidade entre os quadros. Com movimento reduzido, a imagem fica estática. As âncoras usam uma transição curta que cede ao toque, à roda do mouse ou às teclas de rolagem.

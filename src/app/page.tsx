@@ -2,7 +2,8 @@ import { headers } from "next/headers";
 import Header from "@/components/header";
 import Motion from "@/components/motion";
 import { isLocalPreview } from "@/data/private-preview";
-import { appointmentHref, domain, navigation, recordsAppointmentsLocally, site } from "@/data/site";
+import { appointmentHref, domain, navigation, professionalRegistration, recordsAppointmentsLocally, site } from "@/data/site";
+import { clinicalMedia } from "@/data/clinical-media";
 import CareMotion from "@/sections/care-motion";
 import Comparison from "@/sections/comparison";
 import { Hero, AppointmentGuide, About, Treatments, Experience, Faq, Contact, FinalCta, Footer } from "@/sections/content";
@@ -10,6 +11,9 @@ import { Hero, AppointmentGuide, About, Treatments, Experience, Faq, Contact, Fi
 export default async function Home() {
   const preview = isLocalPreview(await headers());
   const recordsLocally = recordsAppointmentsLocally();
+  const media = clinicalMedia(preview, professionalRegistration);
+  const attribution = professionalRegistration ? `${site.name} · CRO-MG ${professionalRegistration}` : undefined;
+  const links = media.caseIds.length ? [...navigation.slice(0, 3), { id: "resultados", label: "Antes e depois" }, ...navigation.slice(3)] : navigation;
   const structured = {
     "@context": "https://schema.org",
     "@type": "Dentist",
@@ -27,15 +31,15 @@ export default async function Home() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
-    <Header links={navigation} book={appointmentHref} />
+    <Header links={links} book={appointmentHref} />
     <main id="conteudo" tabIndex={-1}>
       <Hero recordsLocally={recordsLocally} />
       <AppointmentGuide recordsLocally={recordsLocally} />
       <Treatments recordsLocally={recordsLocally} />
-      <About preview={preview} />
+      <About media={media} attribution={attribution} />
       <CareMotion appointmentHref={appointmentHref} />
-      {preview && <Comparison appointmentHref={appointmentHref} />}
-      <Experience preview={preview} />
+      {media.caseIds.length > 0 && <Comparison appointmentHref={appointmentHref} media={media} attribution={attribution} preview={preview} />}
+      <Experience media={media} attribution={attribution} preview={preview} />
       <Faq recordsLocally={recordsLocally} />
       <Contact />
       <FinalCta recordsLocally={recordsLocally} />

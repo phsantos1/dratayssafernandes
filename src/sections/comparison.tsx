@@ -3,29 +3,32 @@
 
 import { useEffect, useState, type CSSProperties, type PointerEvent } from "react";
 import { Action, Eyebrow } from "@/components/ui";
+import type { ClinicalMedia } from "@/data/clinical-media";
 
-const cases = [1, 2, 3, 4];
-const imageUrl = (label: "antes" | "depois", index: number) => `/media-local/${label}-${index}.webp`;
+const imageUrl = (base: string, label: "antes" | "depois", index: number) => `${base}/${label}-${index}.webp`;
 
-export default function Comparison({ appointmentHref }: { appointmentHref: string }) {
-  const [current, setCurrent] = useState(1);
+export default function Comparison({ appointmentHref, media, attribution, preview }: {
+  appointmentHref: string; media: ClinicalMedia; attribution?: string; preview: boolean;
+}) {
+  const cases = media.caseIds;
+  const [current, setCurrent] = useState(cases[0]);
   const [percent, setPercent] = useState(50);
   const [failed, setFailed] = useState<number | null>(null);
   useEffect(() => {
     const node = document.getElementById("resultados");
-    if (!node) return;
+    if (!node || cases.length < 2) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      const next = current % cases.length + 1;
+      const next = cases[(cases.indexOf(current) + 1) % cases.length];
       for (const label of ["antes", "depois"] as const) {
         const photo = new Image();
-        photo.src = imageUrl(label, next);
+        photo.src = imageUrl(media.base, label, next);
       }
       observer.disconnect();
     }, { rootMargin: "240px" });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [current]);
+  }, [cases, current, media.base]);
 
   const select = (number: number) => {
     if (number === current) return;
@@ -43,13 +46,13 @@ export default function Comparison({ appointmentHref }: { appointmentHref: strin
   return <section className="results" id="resultados" tabIndex={-1} aria-labelledby="results-title">
     <div className="wrap results-grid">
       <div data-reveal>
-        <Eyebrow>Antes e depois · Prévia privada</Eyebrow>
+        <Eyebrow>{preview ? "Antes e depois · Prévia privada" : "Antes e depois"}</Eyebrow>
         <h2 id="results-title">Sorrisos que <em>contam histórias.</em></h2>
         <p>Cada sorriso é único. Cada cuidado também.</p>
-        <div className="case-picker" role="group" aria-label="Selecionar caso">
+        {cases.length > 1 && <div className="case-picker" role="group" aria-label="Selecionar caso">
           {cases.map((number) => <button type="button" key={number} aria-label={`Caso ${String(number).padStart(2, "0")}`} aria-pressed={current === number}
             onClick={() => select(number)}>{String(number).padStart(2, "0")}</button>)}
-        </div>
+        </div>}
         <p id="comparison-instructions" className="case-instructions">Arraste o divisor ou use as setas do teclado.</p>
         <Action href={appointmentHref} className="section-appointment" variant="outline">Solicitar avaliação</Action>
       </div>
@@ -57,9 +60,9 @@ export default function Comparison({ appointmentHref }: { appointmentHref: strin
         <div className="comparison-view" style={{ "--split": `${percent}%` } as CSSProperties}>
           {failed === current ? <p role="status" className="comparison-error">Imagens indisponíveis. Selecione outro caso.</p> :
             <div className="comparison-layer" key={current} data-case={current}>
-              <img loading="lazy" alt={`Após o tratamento, caso ${current}`} src={imageUrl("depois", current)} onError={() => setFailed(current)} />
+              <img loading="lazy" alt={`Após o tratamento, caso ${current}`} src={imageUrl(media.base, "depois", current)} onError={() => setFailed(current)} />
               <div className="comparison-before">
-                <img loading="lazy" alt={`Antes do tratamento, caso ${current}`} src={imageUrl("antes", current)} onError={() => setFailed(current)} />
+                <img loading="lazy" alt={`Antes do tratamento, caso ${current}`} src={imageUrl(media.base, "antes", current)} onError={() => setFailed(current)} />
               </div>
               <div className="compare-labels" aria-hidden="true"><span>Antes</span><span>Depois</span></div>
               <span className="comparison-divider" aria-hidden="true"><i>↔</i></span>
@@ -80,7 +83,10 @@ export default function Comparison({ appointmentHref }: { appointmentHref: strin
               />
             </div>}
         </div>
-        <figcaption aria-live="polite">Caso {String(current).padStart(2, "0")} / 04</figcaption>
+        <figcaption>
+          <span aria-live="polite">Caso {String(current).padStart(2, "0")} · {cases.indexOf(current) + 1} de {cases.length}</span>
+          {attribution && <span className="comparison-credit">{attribution}</span>}
+        </figcaption>
       </figure>
     </div>
   </section>;

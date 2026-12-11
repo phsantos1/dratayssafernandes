@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- derivados locais com tamanhos explícitos */
 import { Action, Brand, Eyebrow } from "@/components/ui";
 import { appointmentHref, bookingFaq, mapHref, navigation, phoneHref, professionalRegistration, site, whatsappHref } from "@/data/site";
+import type { ClinicalMedia } from "@/data/clinical-media";
 import ServiceRequest from "./service-request";
 
 export function Hero({ recordsLocally }: { recordsLocally: boolean }) {
@@ -60,11 +61,15 @@ export function AppointmentGuide({ recordsLocally }: { recordsLocally: boolean }
   </section>;
 }
 
-export function About({ preview }: { preview: boolean }) {
+export function About({ media, attribution }: { media: ClinicalMedia; attribution?: string }) {
+  const hasPhoto = media.photos.includes("paciente");
   return <section className="about wrap" id="sobre" tabIndex={-1} aria-labelledby="about-title">
-    <figure className={preview ? "about-media" : "about-media brand-media"} data-reveal>
-      {preview ? <img src="/media-local/paciente.webp" width="528" height="707" loading="lazy" alt="Dra. Tayssa Fernandes ao lado de uma paciente, ambas sorrindo" /> :
-        <img src="/media/simbolo.webp" width="440" height="440" alt="" />}
+    <figure className="about-figure" data-reveal>
+      <div className="about-media">
+        {hasPhoto ? <img src={`${media.base}/paciente.webp`} width="528" height="707" loading="lazy" alt="Dra. Tayssa Fernandes ao lado de uma paciente, ambas sorrindo" /> :
+          <img src="/media/00-hero-retrato.webp" width="746" height="941" loading="lazy" alt="Retrato da Dra. Tayssa Fernandes" />}
+      </div>
+      {hasPhoto && attribution && <figcaption className="photo-credit">{attribution}</figcaption>}
     </figure>
     <div className="about-copy" data-reveal>
       <Eyebrow>Sobre a Dra.</Eyebrow>
@@ -79,8 +84,10 @@ export function Treatments({ recordsLocally }: { recordsLocally: boolean }) {
   return <ServiceRequest phoneHref={phoneHref} phoneLabel={site.phone} recordsLocally={recordsLocally} />;
 }
 
-export function Experience({ preview }: { preview: boolean }) {
-  if (!preview) return null;
+export function Experience({ media, attribution, preview }: { media: ClinicalMedia; attribution?: string; preview: boolean }) {
+  const hasFamily = media.photos.includes("familia");
+  const hasChild = media.photos.includes("crian");
+  if (!hasFamily && !hasChild) return null;
   return <section className="experience wrap" aria-labelledby="experience-title">
     <div className="experience-copy" data-reveal>
       <Eyebrow>Experiência</Eyebrow>
@@ -88,12 +95,14 @@ export function Experience({ preview }: { preview: boolean }) {
       <Action variant="navy" href={appointmentHref}>Agendar minha avaliação</Action>
     </div>
     <div className="experience-photos">
-      <figure data-reveal>
-        <img src="/media-local/familia.webp" width="576" height="699" loading="lazy" alt="Dra. Tayssa Fernandes em uma fotografia com uma família" />
-      </figure>
-      <figure data-reveal>
-        <img src="/media-local/crian.webp" width="710" height="856" loading="lazy" alt="Dra. Tayssa Fernandes ao lado de uma criança sorrindo" />
-      </figure>
+      {hasFamily && <figure data-reveal>
+        <img src={`${media.base}/familia.webp`} width="576" height="699" loading="lazy" alt="Dra. Tayssa Fernandes com uma família" />
+        {attribution && <figcaption className="photo-credit">{attribution}</figcaption>}
+      </figure>}
+      {hasChild && <figure data-reveal>
+        <img src={`${media.base}/crian.webp`} width="710" height="856" loading="lazy" alt={preview ? "Dra. Tayssa Fernandes ao lado de uma criança sorrindo" : "Dra. Tayssa Fernandes ao lado de uma criança com a identidade preservada"} />
+        {attribution && <figcaption className="photo-credit">{attribution}</figcaption>}
+      </figure>}
     </div>
   </section>;
 }

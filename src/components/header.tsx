@@ -18,7 +18,7 @@ export default function Header({ links, book }: { links: NavItem[]; book: string
         toggle.current?.focus();
       }
     };
-    const wide = window.matchMedia("(min-width: 901px)");
+    const wide = window.matchMedia("(min-width: 1001px)");
     const onResize = () => { if (wide.matches) setOpen(false); };
     document.addEventListener("keydown", onKey);
     wide.addEventListener("change", onResize);
