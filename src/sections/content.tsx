@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- derivados locais com tamanhos explícitos */
 import { Action, Brand, Eyebrow } from "@/components/ui";
-import { appointmentHref, bookingFaq, mapHref, navigation, phoneHref, professionalRegistration, site, whatsappHref } from "@/data/site";
+import { appointmentHref, bookingFaq, mapDirectionsHref, mapEmbedHref, navigation, phoneHref, professionalRegistration, site, whatsappHref } from "@/data/site";
 import type { ClinicalMedia } from "@/data/clinical-media";
 import ServiceRequest from "./service-request";
 
@@ -133,7 +133,7 @@ export function Contact() {
         <h3>Endereço e contato</h3>
         <p>{site.street}<br />{site.city} — {site.state} · {site.postcode}</p>
         <a href={phoneHref}>Agendar por telefone <span className="sr-only">{site.phone}</span></a>
-        <a href={mapHref} target="_blank" rel="noopener noreferrer">Como chegar no Google Maps <span aria-hidden="true">↗</span></a>
+        <a href={mapDirectionsHref} target="_blank" rel="noopener noreferrer">Traçar rota no Google Maps <span aria-hidden="true">↗</span></a>
       </address>
       <div className="hours">
         <h3>Horários de atendimento</h3>
@@ -142,6 +142,17 @@ export function Contact() {
           <div><dt>Sábado e domingo</dt><dd>Fechado</dd></div>
         </dl>
       </div>
+    </div>
+    <div className="contact-map">
+      <iframe
+        title="Google Maps do consultório da Dra. Tayssa Fernandes"
+        src={mapEmbedHref}
+        width="1120"
+        height="390"
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        allowFullScreen
+      />
     </div>
   </section>;
 }

@@ -300,6 +300,8 @@ h3 { font-size: 1rem; font-weight: 650; }
 .faq details p { color: var(--muted); padding: 0 21px 19px 0; }
 .contact { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px 5vw; padding-block: var(--section-space); }
 .contact-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.contact-map { grid-column: 1 / -1; overflow: hidden; border: 1px solid var(--line); border-radius: 22px 22px 22px 7px; background: #eae3d6; }
+.contact-map iframe { display: block; width: 100%; height: clamp(270px, 32vw, 390px); border: 0; }
 .contact h3 { margin-bottom: 13px; }
 .contact address { font-style: normal; color: var(--ink); }
 .contact address a { display: flex; align-items: center; gap: 5px; width: fit-content; min-height: 44px; text-underline-offset: 4px; }

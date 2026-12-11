@@ -31,7 +31,10 @@ export const appointmentHref = "#agendar";
 export const whatsappHref = site.whatsappEnabled
   ? `https://wa.me/${site.internationalPhone.slice(1)}?text=${encodeURIComponent(site.whatsappMessage)}`
   : null;
-export const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.street}, ${site.city}, ${site.state}, ${site.postcode}, Brasil`)}`;
+const mapAddress = encodeURIComponent(`${site.street.replace(" — ", ", ")}, ${site.city}, ${site.state}, ${site.postcode}, Brasil`);
+export const mapHref = `https://www.google.com/maps/search/?api=1&query=${mapAddress}`;
+export const mapDirectionsHref = `https://www.google.com/maps/dir/?api=1&destination=${mapAddress}`;
+export const mapEmbedHref = `https://www.google.com/maps?q=${mapAddress}&z=16&hl=pt-BR&output=embed`;
 
 export const navigation = [
   { id: "como-agendar", label: "Como agendar" },
